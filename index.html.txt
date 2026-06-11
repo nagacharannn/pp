@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nagacharan — Video Editor Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --black: #0A0A0F;
+    --card: #12121A;
+    --section: #0E0E18;
+    --border: #1E1E2E;
+    --gold: #C8A96E;
+    --gold-dim: #8A6E3A;
+    --blue: #6E8EDA;
+    --blue-dim: #3A4E8A;
+    --white: #F0EFE8;
+    --muted: #6B6B7B;
+    --font-display: 'Cinzel', serif;
+    --font-body: 'Inter', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  html { scroll-behavior: smooth; overflow-x: hidden; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: var(--font-body);
+    cursor: none;
+    overflow-x: hidden;
+  }
+
+  /* ── CURSOR ── */
+  #cursor-orb {
+    position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9999;
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--gold);
+    transform: translate(-50%,-50%);
+    transition: transform 0.08s, width 0.3s, height 0.3s, background 0.3s, opacity 0.3s;
+    mix-blend-mode: difference;
+  }
+  #cursor-trail {
+    position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9998;
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    border: 1px solid rgba(200,169,110,0.4);
+    transform: translate(-50%,-50%);
+    transition: transform 0.25s cubic-bezier(.25,.46,.45,.94), width 0.3s, height 0.3s, opacity 0.3s;
+  }
+  body:has(a:hover) #cursor-orb,
+  body:has(button:hover) #cursor-orb { width: 24px; height: 24px; background: var(--blue); }
+  body:has(a:hover) #cursor-trail,
+  body:has(button:hover) #cursor-trail { width: 60px; height: 60px; border-color: rgba(110,142,218,0.4); }
+
+  /* ── CANVAS BG ── */
+  #bg-canvas {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    z-index: 0; pointer-events: none;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.5rem 4rem;
+    background: linear-gradient(to bottom, rgba(10,10,15,0.95) 0%, transparent 100%);
+    backdrop-filter: blur(0px);
+    transition: backdrop-filter 0.4s, background 0.4s;
+  }
+  nav.scrolled {
+    backdrop-filter: blur(20px);
+    background: rgba(10,10,15,0.85);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    color: var(--gold);
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--white); }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.3s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 1px;
+    background: var(--gold); transition: width 0.3s;
+  }
+  .nav-links a:hover { color: var(--white); }
+  .nav-links a:hover::after { width: 100%; }
+  .nav-cta {
+    font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--gold); text-decoration: none;
+    border: 1px solid var(--gold-dim); padding: 0.5rem 1.2rem;
+    transition: background 0.3s, color 0.3s;
+  }
+  .nav-cta:hover { background: var(--gold); color: var(--black); }
+
+  /* ── SECTIONS ── */
+  section { position: relative; z-index: 1; }
+
+  /* ── HOME ── */
+  #home {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    text-align: center;
+    padding: 6rem 2rem 4rem;
+    overflow: hidden;
+  }
+  .home-eyebrow {
+    font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.3em;
+    text-transform: uppercase; color: var(--gold);
+    margin-bottom: 1.5rem;
+    opacity: 0; animation: fadeUp 1s 0.3s forwards;
+  }
+  .home-title {
+    font-family: var(--font-display);
+    font-size: clamp(3.5rem, 10vw, 9rem);
+    font-weight: 900; line-height: 0.9;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.2em;
+    opacity: 0; animation: fadeUp 1s 0.6s forwards;
+  }
+  .home-title .line2 {
+    display: block;
+    background: linear-gradient(135deg, var(--gold) 0%, var(--blue) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .home-tagline {
+    font-size: 1rem; font-weight: 300; color: var(--muted); letter-spacing: 0.08em;
+    margin: 1.5rem auto 0; max-width: 420px;
+    opacity: 0; animation: fadeUp 1s 0.9s forwards;
+  }
+  .home-stats {
+    display: flex; gap: 4rem; justify-content: center; margin-top: 4rem;
+    opacity: 0; animation: fadeUp 1s 1.2s forwards;
+  }
+  .stat-item { text-align: center; }
+  .stat-num {
+    font-family: var(--font-display); font-size: 2.5rem; font-weight: 700;
+    color: var(--gold); line-height: 1;
+  }
+  .stat-label { font-family: var(--font-mono); font-size: 0.65rem; letter-spacing: 0.2em; color: var(--muted); margin-top: 0.3rem; text-transform: uppercase; }
+  .scroll-hint {
+    position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+    opacity: 0; animation: fadeUp 1s 1.8s forwards;
+  }
+  .scroll-hint span { font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.2em; color: var(--muted); text-transform: uppercase; }
+  .scroll-line {
+    width: 1px; height: 50px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: scrollPulse 2s infinite;
+  }
+  @keyframes scrollPulse { 0%,100%{opacity:0.3;transform:scaleY(1)} 50%{opacity:1;transform:scaleY(1.1)} }
+  .film-strip {
+    position: absolute; top: 0; left: 0; width: 60px; height: 100%;
+    background: repeating-linear-gradient(to bottom, transparent 0px, transparent 20px, rgba(200,169,110,0.04) 20px, rgba(200,169,110,0.04) 24px);
+    border-right: 1px solid rgba(200,169,110,0.06);
+  }
+  .film-strip.right { left: auto; right: 0; border-right: none; border-left: 1px solid rgba(200,169,110,0.06); }
+
+  /* ── REEL LINE ── */
+  .reel-line {
+    width: 100%; overflow: hidden;
+    border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    padding: 1rem 0;
+    background: var(--card);
+  }
+  .reel-track {
+    display: flex; gap: 3rem; width: max-content;
+    animation: scroll-left 20s linear infinite;
+  }
+  .reel-track span {
+    font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.25em;
+    text-transform: uppercase; color: var(--muted); white-space: nowrap;
+  }
+  .reel-track span.accent { color: var(--gold); }
+  @keyframes scroll-left { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+  /* ── ABOUT / SKILLS ── */
+  #skills {
+    padding: 8rem 4rem;
+    background: var(--section);
+  }
+  .section-label {
+    font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.3em;
+    text-transform: uppercase; color: var(--gold);
+    margin-bottom: 1rem;
+    display: flex; align-items: center; gap: 1rem;
+  }
+  .section-label::before {
+    content: ''; width: 40px; height: 1px; background: var(--gold);
+  }
+  .section-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.2rem, 5vw, 4rem);
+    font-weight: 700; line-height: 1.05;
+    margin-bottom: 1.5rem;
+  }
+  .skills-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6rem;
+    max-width: 1100px; margin: 4rem auto 0; align-items: start;
+  }
+  .about-bio {
+    color: rgba(240,239,232,0.65); font-size: 1.05rem; line-height: 1.9;
+    font-weight: 300;
+  }
+  .about-bio strong { color: var(--white); font-weight: 500; }
+  .tools-section { }
+  .tools-title {
+    font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.25em;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 1.5rem;
+  }
+  .skill-bar-wrap { margin-bottom: 1.4rem; }
+  .skill-bar-top { display: flex; justify-content: space-between; margin-bottom: 0.4rem; }
+  .skill-name { font-size: 0.82rem; color: var(--white); font-weight: 500; }
+  .skill-pct { font-family: var(--font-mono); font-size: 0.72rem; color: var(--gold); }
+  .skill-track {
+    height: 2px; background: var(--border); border-radius: 2px; overflow: hidden;
+  }
+  .skill-fill {
+    height: 100%; border-radius: 2px;
+    background: linear-gradient(90deg, var(--gold-dim), var(--gold));
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 1.2s cubic-bezier(.4,0,.2,1);
+  }
+  .skill-fill.animated { transform: scaleX(1); }
+  .tools-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 2rem; }
+  .chip {
+    font-family: var(--font-mono); font-size: 0.65rem; letter-spacing: 0.1em;
+    text-transform: uppercase; padding: 0.35rem 0.75rem;
+    border: 1px solid var(--border); color: var(--muted);
+    transition: border-color 0.3s, color 0.3s;
+  }
+  .chip:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* ── PROJECTS ── */
+  #projects {
+    padding: 8rem 0;
+    background: var(--black);
+    overflow: hidden;
+  }
+  .projects-header { padding: 0 4rem; margin-bottom: 4rem; }
+  .projects-scroll-container {
+    display: flex; gap: 1.5rem;
+    padding: 1rem 4rem 3rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .projects-scroll-container::-webkit-scrollbar { display: none; }
+  .project-card {
+    flex: 0 0 380px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    position: relative; overflow: hidden;
+    transition: transform 0.4s, border-color 0.4s;
+    cursor: none;
+  }
+  .project-card:hover { transform: translateY(-8px); border-color: var(--gold-dim); }
+  .project-thumb {
+    width: 100%; aspect-ratio: 16/9;
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+  }
+  .project-thumb-bg {
+    position: absolute; inset: 0;
+    transition: transform 0.6s;
+  }
+  .project-card:hover .project-thumb-bg { transform: scale(1.05); }
+  .project-play {
+    width: 52px; height: 52px; border-radius: 50%;
+    background: rgba(200,169,110,0.15);
+    border: 1.5px solid var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    position: relative; z-index: 1;
+    transition: background 0.3s, transform 0.3s;
+  }
+  .project-card:hover .project-play { background: var(--gold); transform: scale(1.1); }
+  .project-play svg { fill: var(--gold); transition: fill 0.3s; margin-left: 3px; }
+  .project-card:hover .project-play svg { fill: var(--black); }
+  .project-info { padding: 1.5rem; }
+  .project-tag {
+    font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--gold);
+    margin-bottom: 0.6rem;
+  }
+  .project-name {
+    font-family: var(--font-display); font-size: 1.15rem; font-weight: 600;
+    margin-bottom: 0.6rem; line-height: 1.3;
+  }
+  .project-desc {
+    font-size: 0.82rem; color: var(--muted); line-height: 1.7;
+    font-weight: 300;
+  }
+  .project-meta {
+    display: flex; gap: 1rem; margin-top: 1.2rem;
+    padding-top: 1.2rem; border-top: 1px solid var(--border);
+  }
+  .meta-item { font-family: var(--font-mono); font-size: 0.62rem; color: var(--muted); }
+  .meta-item span { color: var(--white); display: block; }
+  .scroll-indicator {
+    display: flex; align-items: center; gap: 0.8rem;
+    padding: 0 4rem; margin-top: 1rem;
+    font-family: var(--font-mono); font-size: 0.65rem; color: var(--muted);
+    letter-spacing: 0.15em; text-transform: uppercase;
+  }
+  .scroll-arrow { font-size: 1.2rem; animation: nudgeRight 2s infinite; }
+  @keyframes nudgeRight { 0%,100%{transform:translateX(0)} 50%{transform:translateX(6px)} }
+
+  /* ── SHOWREEL ── */
+  #showreel {
+    padding: 8rem 4rem;
+    background: var(--section);
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column; text-align: center;
+  }
+  .reel-frame {
+    width: 100%; max-width: 900px;
+    aspect-ratio: 16/9;
+    background: var(--card);
+    border: 1px solid var(--border);
+    position: relative; overflow: hidden;
+    margin-top: 3rem;
+    cursor: none;
+  }
+  .reel-frame-inner {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at center, rgba(200,169,110,0.08) 0%, transparent 70%);
+    display: flex; align-items: center; justify-content: center; flex-direction: column;
+    gap: 1.5rem;
+  }
+  .reel-play-big {
+    width: 80px; height: 80px; border-radius: 50%;
+    background: rgba(200,169,110,0.1);
+    border: 1.5px solid var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.3s, transform 0.3s;
+  }
+  .reel-frame:hover .reel-play-big { background: var(--gold); transform: scale(1.1); }
+  .reel-play-big svg { fill: var(--gold); margin-left: 5px; transition: fill 0.3s; }
+  .reel-frame:hover .reel-play-big svg { fill: var(--black); }
+  .reel-label { font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.25em; color: var(--muted); text-transform: uppercase; }
+  .reel-scanlines {
+    position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(to bottom, transparent 0px, transparent 3px, rgba(0,0,0,0.08) 3px, rgba(0,0,0,0.08) 4px);
+  }
+  .reel-corner {
+    position: absolute; width: 20px; height: 20px;
+    border-color: var(--gold-dim); border-style: solid;
+    border-width: 0;
+  }
+  .reel-corner.tl { top: 16px; left: 16px; border-top-width: 1.5px; border-left-width: 1.5px; }
+  .reel-corner.tr { top: 16px; right: 16px; border-top-width: 1.5px; border-right-width: 1.5px; }
+  .reel-corner.bl { bottom: 16px; left: 16px; border-bottom-width: 1.5px; border-left-width: 1.5px; }
+  .reel-corner.br { bottom: 16px; right: 16px; border-bottom-width: 1.5px; border-right-width: 1.5px; }
+
+  /* ── AWARDS ── */
+  #awards {
+    padding: 8rem 4rem;
+    background: var(--black);
+  }
+  .awards-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem;
+    max-width: 1100px; margin: 4rem auto 0;
+  }
+  .award-card {
+    background: var(--card); border: 1px solid var(--border);
+    padding: 2rem; position: relative; overflow: hidden;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+  .award-card:hover { border-color: var(--gold-dim); transform: translateY(-4px); }
+  .award-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--gold-dim), transparent);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .award-card:hover::before { opacity: 1; }
+  .award-icon { font-size: 1.8rem; margin-bottom: 1rem; }
+  .award-title { font-family: var(--font-display); font-size: 1rem; font-weight: 600; margin-bottom: 0.5rem; }
+  .award-sub { font-size: 0.8rem; color: var(--muted); line-height: 1.6; }
+  .award-year { font-family: var(--font-mono); font-size: 0.65rem; color: var(--gold); margin-top: 1rem; letter-spacing: 0.15em; }
+
+  /* ── CONTACT ── */
+  #contact {
+    padding: 8rem 4rem;
+    background: var(--section);
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6rem;
+    max-width: 1100px; margin: 0 auto;
+  }
+  .contact-left .section-title { font-size: clamp(2rem, 4vw, 3.2rem); }
+  .contact-desc { color: var(--muted); font-size: 0.95rem; line-height: 1.8; margin-top: 1.5rem; font-weight: 300; }
+  .contact-items { margin-top: 3rem; display: flex; flex-direction: column; gap: 1.2rem; }
+  .contact-item {
+    display: flex; align-items: center; gap: 1rem;
+    font-size: 0.88rem; color: var(--muted);
+    text-decoration: none; transition: color 0.3s;
+  }
+  .contact-item:hover { color: var(--gold); }
+  .contact-icon {
+    width: 36px; height: 36px; border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; flex-shrink: 0;
+    transition: border-color 0.3s, background 0.3s;
+  }
+  .contact-item:hover .contact-icon { border-color: var(--gold); background: rgba(200,169,110,0.08); }
+  .contact-form { display: flex; flex-direction: column; gap: 1rem; }
+  .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+  .form-label { font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+  .form-input, .form-textarea {
+    background: var(--card); border: 1px solid var(--border); color: var(--white);
+    padding: 0.85rem 1rem; font-family: var(--font-body); font-size: 0.88rem;
+    outline: none; transition: border-color 0.3s;
+    cursor: none;
+  }
+  .form-input:focus, .form-textarea:focus { border-color: var(--gold); }
+  .form-textarea { resize: none; height: 120px; }
+  .form-btn {
+    background: transparent; border: 1px solid var(--gold); color: var(--gold);
+    padding: 0.9rem 2rem; font-family: var(--font-mono); font-size: 0.72rem;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    cursor: none; transition: background 0.3s, color 0.3s; align-self: flex-start;
+    margin-top: 0.5rem;
+  }
+  .form-btn:hover { background: var(--gold); color: var(--black); }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--card);
+    border-top: 1px solid var(--border);
+    padding: 2.5rem 4rem;
+    display: flex; align-items: center; justify-content: space-between;
+    position: relative; z-index: 1;
+  }
+  .footer-logo { font-family: var(--font-display); font-size: 1rem; font-weight: 700; color: var(--gold); }
+  .footer-copy { font-family: var(--font-mono); font-size: 0.62rem; color: var(--muted); letter-spacing: 0.1em; }
+  .footer-links { display: flex; gap: 1.5rem; }
+  .footer-links a { font-family: var(--font-mono); font-size: 0.62rem; color: var(--muted); text-decoration: none; letter-spacing: 0.1em; transition: color 0.3s; }
+  .footer-links a:hover { color: var(--gold); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .reveal {
+    opacity: 0; transform: translateY(40px);
+    transition: opacity 0.8s cubic-bezier(.4,0,.2,1), transform 0.8s cubic-bezier(.4,0,.2,1);
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    nav { padding: 1.2rem 1.5rem; }
+    .nav-links { display: none; }
+    #skills { padding: 5rem 1.5rem; }
+    .skills-grid { grid-template-columns: 1fr; gap: 3rem; }
+    #projects { padding: 5rem 0; }
+    .projects-header { padding: 0 1.5rem; }
+    .projects-scroll-container { padding: 1rem 1.5rem 2rem; }
+    #showreel { padding: 5rem 1.5rem; }
+    #awards { padding: 5rem 1.5rem; }
+    .awards-grid { grid-template-columns: 1fr; gap: 1rem; }
+    #contact { padding: 5rem 1.5rem; grid-template-columns: 1fr; gap: 3rem; }
+    footer { padding: 2rem 1.5rem; flex-direction: column; gap: 1rem; text-align: center; }
+    .home-stats { gap: 2rem; }
+  }
+
+  /* ── GLITCH TEXT (hero) ── */
+  .glitch {
+    position: relative;
+  }
+  .glitch::before, .glitch::after {
+    content: attr(data-text);
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    background: transparent;
+    pointer-events: none;
+  }
+  .glitch::before {
+    left: 2px; text-shadow: -2px 0 rgba(110,142,218,0.6);
+    animation: glitch1 8s infinite;
+    background: linear-gradient(135deg, var(--gold) 0%, var(--blue) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .glitch::after {
+    left: -2px; text-shadow: 2px 0 rgba(200,169,110,0.4);
+    animation: glitch2 8s infinite;
+    background: linear-gradient(135deg, var(--gold) 0%, var(--blue) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  @keyframes glitch1 {
+    0%,94%,100%{clip-path:inset(100% 0 100% 0)}
+    95%{clip-path:inset(10% 0 60% 0); transform:translate(-3px)}
+    96%{clip-path:inset(60% 0 20% 0); transform:translate(3px)}
+    97%{clip-path:inset(30% 0 50% 0); transform:translate(-3px)}
+    98%{clip-path:inset(100% 0 100% 0)}
+  }
+  @keyframes glitch2 {
+    0%,92%,100%{clip-path:inset(100% 0 100% 0)}
+    93%{clip-path:inset(40% 0 30% 0); transform:translate(3px)}
+    94%{clip-path:inset(20% 0 70% 0); transform:translate(-3px)}
+    95%{clip-path:inset(70% 0 10% 0); transform:translate(3px)}
+    96%{clip-path:inset(100% 0 100% 0)}
+  }
+</style>
+</head>
+<body>
+
+<!-- Cursor -->
+<div id="cursor-orb"></div>
+<div id="cursor-trail"></div>
+
+<!-- Particle Canvas -->
+<canvas id="bg-canvas"></canvas>
+
+<!-- Navigation -->
+<nav id="navbar">
+  <a href="#home" class="nav-logo">NAGA<span>CHARAN</span></a>
+  <ul class="nav-links">
+    <li><a href="#home">Home</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#awards">Awards</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="#contact" class="nav-cta">Hire Me</a>
+</nav>
+
+<!-- HOME -->
+<section id="home">
+  <div class="film-strip"></div>
+  <div class="film-strip right"></div>
+  <div>
+    <p class="home-eyebrow">✦ Video Editor &amp; Motion Designer ✦</p>
+    <h1 class="home-title">
+      NAGA<br>
+      <span class="line2 glitch" data-text="CHARAN">CHARAN</span>
+    </h1>
+    <p class="home-tagline">Crafting cinematic stories — frame by frame, cut by cut, emotion by emotion.</p>
+    <div class="home-stats">
+      <div class="stat-item"><div class="stat-num">5+</div><div class="stat-label">Years Exp.</div></div>
+      <div class="stat-item"><div class="stat-num">80+</div><div class="stat-label">Projects</div></div>
+      <div class="stat-item"><div class="stat-num">40+</div><div class="stat-label">Clients</div></div>
+      <div class="stat-item"><div class="stat-num">12M+</div><div class="stat-label">Views Generated</div></div>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- REEL LINE -->
+<div class="reel-line">
+  <div class="reel-track" id="reelTrack">
+    <span class="accent">✦</span><span>Premiere Pro</span><span class="accent">◆</span><span>After Effects</span><span class="accent">✦</span><span>DaVinci Resolve</span><span class="accent">◆</span><span>Color Grading</span><span class="accent">✦</span><span>Motion Graphics</span><span class="accent">◆</span><span>Sound Design</span><span class="accent">✦</span><span>Visual Effects</span><span class="accent">◆</span><span>Short Films</span><span class="accent">✦</span><span>Reels &amp; Memes</span><span class="accent">◆</span><span>YouTube Edits</span>
+    <!-- duplicate for seamless loop -->
+    <span class="accent">✦</span><span>Premiere Pro</span><span class="accent">◆</span><span>After Effects</span><span class="accent">✦</span><span>DaVinci Resolve</span><span class="accent">◆</span><span>Color Grading</span><span class="accent">✦</span><span>Motion Graphics</span><span class="accent">◆</span><span>Sound Design</span><span class="accent">✦</span><span>Visual Effects</span><span class="accent">◆</span><span>Short Films</span><span class="accent">✦</span><span>Reels &amp; Memes</span><span class="accent">◆</span><span>YouTube Edits</span>
+  </div>
+</div>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="skills-grid">
+    <div>
+      <p class="section-label reveal">About</p>
+      <h2 class="section-title reveal">The Editor<br>Behind the Frame</h2>
+      <p class="about-bio reveal">
+        I'm <strong>Nagacharan</strong>, a video editor and motion designer with a passion for building visual narratives that hit different. From high-energy meme content and viral short-form reels to polished brand films — I bring a cinematic eye and technical precision to every single cut.<br><br>
+        Every frame is a decision. Every transition is intentional. Every sound tells a story.
+      </p>
+      <div class="tools-chips reveal" style="margin-top:2rem">
+        <div class="chip">Premiere Pro</div>
+        <div class="chip">After Effects</div>
+        <div class="chip">DaVinci Resolve</div>
+        <div class="chip">Photoshop</div>
+        <div class="chip">Audition</div>
+        <div class="chip">CapCut</div>
+        <div class="chip">Final Cut Pro</div>
+        <div class="chip">Blender</div>
+      </div>
+    </div>
+    <div>
+      <p class="tools-title reveal">Skill Proficiency</p>
+      <div id="skillBars">
+        <div class="skill-bar-wrap reveal">
+          <div class="skill-bar-top"><span class="skill-name">Video Editing</span><span class="skill-pct">97%</span></div>
+          <div class="skill-track"><div class="skill-fill" style="--w:0.97"></div></div>
+        </div>
+        <div class="skill-bar-wrap reveal">
+          <div class="skill-bar-top"><span class="skill-name">Color Grading</span><span class="skill-pct">91%</span></div>
+          <div class="skill-track"><div class="skill-fill" style="--w:0.91"></div></div>
+        </div>
+        <div class="skill-bar-wrap reveal">
+          <div class="skill-bar-top"><span class="skill-name">Motion Graphics</span><span class="skill-pct">88%</span></div>
+          <div class="skill-track"><div class="skill-fill" style="--w:0.88"></div></div>
+        </div>
+        <div class="skill-bar-wrap reveal">
+          <div class="skill-bar-top"><span class="skill-name">Sound Design</span><span class="skill-pct">82%</span></div>
+          <div class="skill-track"><div class="skill-fill" style="--w:0.82"></div></div>
+        </div>
+        <div class="skill-bar-wrap reveal">
+          <div class="skill-bar-top"><span class="skill-name">VFX &amp; Compositing</span><span class="skill-pct">79%</span></div>
+          <div class="skill-track"><div class="skill-fill" style="--w:0.79"></div></div>
+        </div>
+        <div class="skill-bar-wrap reveal">
+          <div class="skill-bar-top"><span class="skill-name">Meme &amp; Reel Editing</span><span class="skill-pct">99%</span></div>
+          <div class="skill-track"><div class="skill-fill" style="--w:0.99"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="projects-header">
+    <p class="section-label reveal">Work</p>
+    <h2 class="section-title reveal">Selected Projects</h2>
+  </div>
+  <div class="projects-scroll-container" id="projectsScroll">
+
+    <div class="project-card reveal">
+      <div class="project-thumb">
+        <div class="project-thumb-bg" style="background:linear-gradient(135deg,#1a0a00 0%,#3d1500 50%,#1a0a00 100%);">
+          <svg width="100%" height="100%" viewBox="0 0 380 214"><defs><radialGradient id="g1" cx="50%" cy="50%"><stop offset="0%" stop-color="#C8A96E" stop-opacity="0.2"/><stop offset="100%" stop-color="#000" stop-opacity="0"/></radialGradient></defs><rect width="380" height="214" fill="url(#g1)"/><line x1="0" y1="0" x2="380" y2="214" stroke="#C8A96E" stroke-opacity="0.05"/><line x1="380" y1="0" x2="0" y2="214" stroke="#C8A96E" stroke-opacity="0.05"/></svg>
+        </div>
+        <div class="project-play"><svg width="18" height="18" viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg></div>
+      </div>
+      <div class="project-info">
+        <div class="project-tag">Meme Compilation</div>
+        <div class="project-name">Meme Mashup Vol. 01</div>
+        <div class="project-desc">A high-energy meme compilation packed with perfectly timed cuts, trending audio, and reaction edits that blew up across platforms.</div>
+        <div class="project-meta">
+          <div class="meta-item">Views<span>2.4M</span></div>
+          <div class="meta-item">Platform<span>YouTube</span></div>
+          <div class="meta-item">Duration<span>14 min</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="project-card reveal">
+      <div class="project-thumb">
+        <div class="project-thumb-bg" style="background:linear-gradient(135deg,#001020 0%,#002040 50%,#001020 100%);">
+          <svg width="100%" height="100%" viewBox="0 0 380 214"><defs><radialGradient id="g2" cx="50%" cy="50%"><stop offset="0%" stop-color="#6E8EDA" stop-opacity="0.25"/><stop offset="100%" stop-color="#000" stop-opacity="0"/></radialGradient></defs><rect width="380" height="214" fill="url(#g2)"/></svg>
+        </div>
+        <div class="project-play"><svg width="18" height="18" viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg></div>
+      </div>
+      <div class="project-info">
+        <div class="project-tag">Brand Film</div>
+        <div class="project-name">Cinematic Brand Reel</div>
+        <div class="project-desc">A cinematic brand identity film with luxury color grading, smooth transitions, and ambient sound design for a lifestyle brand.</div>
+        <div class="project-meta">
+          <div class="meta-item">Client<span>Lifestyle Co.</span></div>
+          <div class="meta-item">Duration<span>90 sec</span></div>
+          <div class="meta-item">Format<span>4K</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="project-card reveal">
+      <div class="project-thumb">
+        <div class="project-thumb-bg" style="background:linear-gradient(135deg,#0a1500 0%,#1a2800 50%,#0a1500 100%);">
+          <svg width="100%" height="100%" viewBox="0 0 380 214"><defs><radialGradient id="g3" cx="50%" cy="50%"><stop offset="0%" stop-color="#8AC26E" stop-opacity="0.2"/><stop offset="100%" stop-color="#000" stop-opacity="0"/></radialGradient></defs><rect width="380" height="214" fill="url(#g3)"/></svg>
+        </div>
+        <div class="project-play"><svg width="18" height="18" viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg></div>
+      </div>
+      <div class="project-info">
+        <div class="project-tag">Short Film</div>
+        <div class="project-name">Midnight Drive</div>
+        <div class="project-desc">A moody short film edit with atmospheric color grading, custom sound design, and sync-cut transitions that build tension throughout.</div>
+        <div class="project-meta">
+          <div class="meta-item">Awards<span>2 Wins</span></div>
+          <div class="meta-item">Duration<span>7 min</span></div>
+          <div class="meta-item">Festival<span>Indie Fest</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="project-card reveal">
+      <div class="project-thumb">
+        <div class="project-thumb-bg" style="background:linear-gradient(135deg,#15001a 0%,#2a0040 50%,#15001a 100%);">
+          <svg width="100%" height="100%" viewBox="0 0 380 214"><defs><radialGradient id="g4" cx="50%" cy="50%"><stop offset="0%" stop-color="#A96EC8" stop-opacity="0.2"/><stop offset="100%" stop-color="#000" stop-opacity="0"/></radialGradient></defs><rect width="380" height="214" fill="url(#g4)"/></svg>
+        </div>
+        <div class="project-play"><svg width="18" height="18" viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg></div>
+      </div>
+      <div class="project-info">
+        <div class="project-tag">Meme Reel</div>
+        <div class="project-name">Meme Mashup Vol. 02</div>
+        <div class="project-desc">Second installment — faster pace, sharper cuts, better audio sync. Trending formats, reaction edits, and viral moments stitched together perfectly.</div>
+        <div class="project-meta">
+          <div class="meta-item">Views<span>3.8M</span></div>
+          <div class="meta-item">Platform<span>YouTube</span></div>
+          <div class="meta-item">Likes<span>180K</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="project-card reveal">
+      <div class="project-thumb">
+        <div class="project-thumb-bg" style="background:linear-gradient(135deg,#1a0800 0%,#3d1800 50%,#1a0800 100%);">
+          <svg width="100%" height="100%" viewBox="0 0 380 214"><defs><radialGradient id="g5" cx="50%" cy="50%"><stop offset="0%" stop-color="#DA8E6E" stop-opacity="0.2"/><stop offset="100%" stop-color="#000" stop-opacity="0"/></radialGradient></defs><rect width="380" height="214" fill="url(#g5)"/></svg>
+        </div>
+        <div class="project-play"><svg width="18" height="18" viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg></div>
+      </div>
+      <div class="project-info">
+        <div class="project-tag">Social Media</div>
+        <div class="project-name">Instagram Reels Pack</div>
+        <div class="project-desc">A pack of 30 reels with rapid-fire cuts, trending transitions, text animations, and beat-synced edits optimized for Instagram's algorithm.</div>
+        <div class="project-meta">
+          <div class="meta-item">Reels<span>30+</span></div>
+          <div class="meta-item">Reach<span>1.2M+</span></div>
+          <div class="meta-item">Avg. Views<span>45K</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <div class="scroll-indicator reveal"><span class="scroll-arrow">→</span><span>Drag to explore more</span></div>
+</section>
+
+<!-- SHOWREEL -->
+<section id="showreel">
+  <p class="section-label reveal" style="justify-content:center">Showreel</p>
+  <h2 class="section-title reveal" style="text-align:center">Two Minutes.<br>Everything I Do.</h2>
+  <div class="reel-frame reveal">
+    <div class="reel-scanlines"></div>
+    <div class="reel-corner tl"></div>
+    <div class="reel-corner tr"></div>
+    <div class="reel-corner bl"></div>
+    <div class="reel-corner br"></div>
+    <div class="reel-frame-inner">
+      <div class="reel-play-big"><svg width="28" height="28" viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg></div>
+      <span class="reel-label">▶ Play Showreel 2024</span>
+    </div>
+  </div>
+</section>
+
+<!-- AWARDS -->
+<section id="awards">
+  <p class="section-label reveal">Recognition</p>
+  <h2 class="section-title reveal">Awards &amp;<br>Achievements</h2>
+  <div class="awards-grid">
+    <div class="award-card reveal">
+      <div class="award-icon">🏆</div>
+      <div class="award-title">Best Meme Editor 2023</div>
+      <div class="award-sub">Recognized for consistent high-quality meme compilation work with millions of views and strong audience retention.</div>
+      <div class="award-year">2023 · Content Creator Awards</div>
+    </div>
+    <div class="award-card reveal">
+      <div class="award-icon">🎬</div>
+      <div class="award-title">Short Film Excellence</div>
+      <div class="award-sub">Two-time winner for editing in the independent short film category at regional film festivals.</div>
+      <div class="award-year">2022 · Regional Film Fest</div>
+    </div>
+    <div class="award-card reveal">
+      <div class="award-icon">🎨</div>
+      <div class="award-title">Motion Design Award</div>
+      <div class="award-sub">Awarded for outstanding motion graphics and title animation work across brand and commercial projects.</div>
+      <div class="award-year">2023 · Design Community</div>
+    </div>
+    <div class="award-card reveal">
+      <div class="award-icon">📈</div>
+      <div class="award-title">Viral Content Creator</div>
+      <div class="award-sub">Reached 12M+ combined views through organic content editing across YouTube, Instagram, and other platforms.</div>
+      <div class="award-year">2024 · Milestone</div>
+    </div>
+    <div class="award-card reveal">
+      <div class="award-icon">🎵</div>
+      <div class="award-title">Best Audio Sync Edit</div>
+      <div class="award-sub">Community recognized for exceptional beat-synced editing technique in music video and reel projects.</div>
+      <div class="award-year">2023 · Community Vote</div>
+    </div>
+    <div class="award-card reveal">
+      <div class="award-icon">⭐</div>
+      <div class="award-title">5-Star Client Rating</div>
+      <div class="award-sub">Maintained a perfect 5-star rating across 40+ clients, reflecting quality, deadlines, and communication.</div>
+      <div class="award-year">Ongoing</div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-left">
+    <p class="section-label reveal">Contact</p>
+    <h2 class="section-title reveal">Let's Build<br>Something<br>Unforgettable</h2>
+    <p class="contact-desc reveal">Open to freelance projects, brand collaborations, meme channels, YouTube series, short films — if it needs editing, let's talk.</p>
+    <div class="contact-items reveal">
+      <a href="mailto:nagacharan@email.com" class="contact-item">
+        <div class="contact-icon">✉</div>
+        nagacharan@email.com
+      </a>
+      <a href="tel:+919999999999" class="contact-item">
+        <div class="contact-icon">☎</div>
+        +91 99999 99999
+      </a>
+      <a href="#" class="contact-item">
+        <div class="contact-icon">▶</div>
+        youtube.com/@nagacharan
+      </a>
+      <a href="#" class="contact-item">
+        <div class="contact-icon">📸</div>
+        instagram.com/nagacharan
+      </a>
+    </div>
+  </div>
+  <div>
+    <div class="contact-form reveal">
+      <div class="form-group">
+        <label class="form-label">Your Name</label>
+        <input type="text" class="form-input" placeholder="John Doe">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input type="email" class="form-input" placeholder="john@email.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Project Type</label>
+        <input type="text" class="form-input" placeholder="Meme Edit / Short Film / Brand Reel...">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tell Me About Your Project</label>
+        <textarea class="form-textarea" placeholder="What are you working on? Deadline? Budget?"></textarea>
+      </div>
+      <button class="form-btn">Send Message →</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">NAGACHARAN</div>
+  <div class="footer-copy">© 2024 Nagacharan. All rights reserved.</div>
+  <div class="footer-links">
+    <a href="#">YouTube</a>
+    <a href="#">Instagram</a>
+    <a href="#">LinkedIn</a>
+  </div>
+</footer>
+
+<script>
+// ── CURSOR ──
+const orb = document.getElementById('cursor-orb');
+const trail = document.getElementById('cursor-trail');
+let mx = 0, my = 0, tx = 0, ty = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+function animateCursor() {
+  tx += (mx - tx) * 0.18;
+  ty += (my - ty) * 0.18;
+  orb.style.left = mx + 'px';
+  orb.style.top = my + 'px';
+  trail.style.left = tx + 'px';
+  trail.style.top = ty + 'px';
+  requestAnimationFrame(animateCursor);
+}
+animateCursor();
+
+// ── PARTICLE BG ──
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, particles = [], mouseX = 0, mouseY = 0;
+
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+document.addEventListener('mousemove', e => { mouseX = e.clientX; mouseY = e.clientY; });
+
+class Particle {
+  constructor() { this.reset(); }
+  reset() {
+    this.x = Math.random() * W;
+    this.y = Math.random() * H;
+    this.vx = (Math.random() - 0.5) * 0.3;
+    this.vy = (Math.random() - 0.5) * 0.3;
+    this.r = Math.random() * 1.5 + 0.3;
+    this.life = Math.random();
+    this.maxLife = Math.random() * 0.006 + 0.002;
+    this.type = Math.random() < 0.15 ? 'frame' : 'dot';
+    this.opacity = Math.random() * 0.5 + 0.1;
+    this.color = Math.random() < 0.5
+      ? `rgba(200,169,110,${this.opacity})`
+      : `rgba(110,142,218,${this.opacity * 0.6})`;
+  }
+  update() {
+    const dx = mouseX - this.x, dy = mouseY - this.y;
+    const dist = Math.sqrt(dx*dx + dy*dy);
+    if (dist < 200) {
+      this.vx -= (dx / dist) * 0.04;
+      this.vy -= (dy / dist) * 0.04;
+    }
+    this.vx *= 0.99; this.vy *= 0.99;
+    this.x += this.vx; this.y += this.vy;
+    this.life += this.maxLife;
+    if (this.x < 0 || this.x > W || this.y < 0 || this.y > H || this.life > 1) this.reset();
+  }
+  draw() {
+    const pulse = Math.sin(this.life * Math.PI);
+    ctx.save();
+    ctx.globalAlpha = pulse * this.opacity;
+    if (this.type === 'frame') {
+      ctx.strokeStyle = this.color;
+      ctx.lineWidth = 0.5;
+      const s = this.r * 6;
+      ctx.strokeRect(this.x - s/2, this.y - s/2, s, s);
+      // perforations
+      ctx.fillStyle = this.color;
+      ctx.fillRect(this.x - s/2 - 3, this.y - 2, 2, 4);
+      ctx.fillRect(this.x + s/2 + 1, this.y - 2, 2, 4);
+    } else {
+      ctx.fillStyle = this.color;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.r * pulse, 0, Math.PI*2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+}
+
+// Connection lines
+function drawConnections() {
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i+1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x;
+      const dy = particles[i].y - particles[j].y;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist < 120) {
+        ctx.save();
+        ctx.globalAlpha = (1 - dist/120) * 0.08;
+        ctx.strokeStyle = '#C8A96E';
+        ctx.lineWidth = 0.5;
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+  }
+}
+
+for (let i = 0; i < 100; i++) particles.push(new Particle());
+
+function loop() {
+  ctx.clearRect(0, 0, W, H);
+  // subtle vignette
+  const vg = ctx.createRadialGradient(W/2, H/2, H*0.2, W/2, H/2, H*0.8);
+  vg.addColorStop(0, 'transparent');
+  vg.addColorStop(1, 'rgba(0,0,0,0.5)');
+  ctx.fillStyle = vg;
+  ctx.fillRect(0, 0, W, H);
+  drawConnections();
+  particles.forEach(p => { p.update(); p.draw(); });
+  requestAnimationFrame(loop);
+}
+loop();
+
+// ── SCROLL REVEAL ──
+const reveals = document.querySelectorAll('.reveal');
+const revealObs = new IntersectionObserver(entries => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('visible'), i * 60);
+    }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+reveals.forEach(el => revealObs.observe(el));
+
+// ── SKILL BARS ──
+const skillFills = document.querySelectorAll('.skill-fill');
+const skillObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.style.transform = `scaleX(${e.target.style.getPropertyValue('--w') || 1})`;
+      e.target.classList.add('animated');
+    }
+  });
+}, { threshold: 0.3 });
+skillFills.forEach(f => skillObs.observe(f));
+
+// ── NAV SCROLL ──
+const nav = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 60);
+});
+
+// ── COUNTER ANIMATION ──
+function animateCount(el, target, suffix) {
+  let cur = 0;
+  const step = target / 60;
+  const timer = setInterval(() => {
+    cur += step;
+    if (cur >= target) { cur = target; clearInterval(timer); }
+    el.textContent = (suffix === 'M+') ? (cur/1000000).toFixed(1) + 'M+' :
+                     Math.floor(cur) + suffix;
+  }, 16);
+}
+const nums = document.querySelectorAll('.stat-num');
+const targets = [5, 80, 40, 12];
+const suffixes = ['+', '+', '+', 'M+'];
+const countObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      nums.forEach((n, i) => animateCount(n, targets[i], suffixes[i]));
+      countObs.disconnect();
+    }
+  });
+}, { threshold: 0.5 });
+if (nums[0]) countObs.observe(nums[0]);
+
+// ── PROJECTS DRAG SCROLL ──
+const scroll = document.getElementById('projectsScroll');
+let isDown = false, startX, left;
+scroll.addEventListener('mousedown', e => { isDown = true; startX = e.pageX - scroll.offsetLeft; left = scroll.scrollLeft; });
+scroll.addEventListener('mouseleave', () => isDown = false);
+scroll.addEventListener('mouseup', () => isDown = false);
+scroll.addEventListener('mousemove', e => {
+  if (!isDown) return; e.preventDefault();
+  scroll.scrollLeft = left - (e.pageX - scroll.offsetLeft - startX);
+});
+
+// ── FORM SUBMIT ──
+document.querySelector('.form-btn').addEventListener('click', function() {
+  this.textContent = 'Sent! ✓';
+  this.style.borderColor = '#6E8EDA';
+  this.style.color = '#6E8EDA';
+  setTimeout(() => { this.textContent = 'Send Message →'; this.style.borderColor = ''; this.style.color = ''; }, 3000);
+});
+</script>
+</body>
+</html>
